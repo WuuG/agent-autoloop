@@ -120,10 +120,11 @@ export function openInScope(view: View, run: Row) {
   );
 }
 
-export function cardView(card: Row, env: Environment, ref: string | null = null, links = false) {
+export function cardView(view: View, card: Row, env: Environment, ref: string | null = null, links = false) {
   const { id, version, kind, state, title, text, recommend, choice, answer, by, result } = card;
   const options: string[] = kind === "ask" ? JSON.parse(card.options) : state === "open" ? ["已处理"] : [];
   const link = links ? `${env.publicUrl.replace(/\/$/, "")}/c/${credential(env, "card", id, card.created_at)}` : null;
+  const sessionLink: string | undefined = card.run_id == null ? undefined : view.get("runs", card.run_id)?.link;
   const when = { createdAt: card.created_at, decidedAt: card.decided_at, closedAt: card.closed_at };
   return {
     id,
@@ -140,6 +141,7 @@ export function cardView(card: Row, env: Environment, ref: string | null = null,
     by,
     result,
     link,
+    ...(sessionLink && { sessionLink }),
     rule: card.rule,
     ...when,
   };

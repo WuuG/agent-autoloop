@@ -638,9 +638,13 @@ function nextCard(draft: Draft, channel: string) {
     }
     const attempt = { tries: delivery.tries + 1, first_try_at: firstTry ?? draft.at, not_before: iso(now + MINUTE) };
     put(draft, "deliveries", key, { card_id: card.id, channel, ...attempt });
+    const shown = cardView(draft.view, card, draft.env, delivery.ref, draft.rules.channels[channel]?.links === true);
     // The lane lets a channel send the card back to where its matter came from; the card page doesn't get it.
     return {
-      ...cardView(card, draft.env, delivery.ref, draft.rules.channels[channel]?.links === true),
+      ...shown,
+      ...(shown.sessionLink && {
+        text: [shown.text, `会话地址：${shown.sessionLink}`].filter(Boolean).join("\n\n"),
+      }),
       lane: card.lane,
     };
   }

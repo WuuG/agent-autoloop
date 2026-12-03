@@ -162,7 +162,7 @@ export function cardByToken(token: string) {
 }
 
 export const view = (card: Row, ref: string | null = null, links = false) =>
-  query.cardView(card, environment, ref, links);
+  query.cardView(getView(), card, environment, ref, links);
 export const unrouted = (limit = 20) => query.unrouted(getView(), limit);
 export const skipped = (rule: string, since: string, everything = false) => skippedOf(all, rule, since, everything);
 export const runsOfRule = (rule: string, before?: number) => snapshot(() => ruleHistory(all, rules, rule, before));

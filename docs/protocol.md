@@ -297,10 +297,12 @@ GET /v1/cards/next?wait=50    Authorization: Bearer <通道的密钥>
 // Card：这张卡片现在的样子。内容创建后不变，只有状态会变
 { "id": 56, "version": 2, "ref": null, "kind": "ask", "state": "open",
   "title": "…", "text": "…", "options": ["…", "…"], "recommend": 0,
-  "choice": null, "answer": null, "by": null, "result": null, "link": null, "rule": "…", "lane": "#12" }
+  "choice": null, "answer": null, "by": null, "result": null, "link": null, "rule": "…", "lane": "#12",
+  "sessionLink": "codex://threads/…" }
 ```
 
 - `rule` 是创建这张卡片的规则或别处定时任务的名字，可能没有（比如中台自己的告警，标题就写着从哪来）。卡片从很多地方来，自带的飞书、桌面、Webhook 通道、卡片网页和 `agent-autoloop status` 都写明“来源：<rule>”，标题就是这个名字时不重复；自己写的通道也照这样。
+- `sessionLink` 是创建这张卡片的轮次上报的会话地址，没上报则省略。通道收到的 `text` 末尾也会加上这行地址，原有的文字通道可以直接显示。卡片网页把地址显示为可复制的文字，`GET /v1/state` 单独提供 `sessionLink`，卡片正文保留原样。回答卡片仍用 `link` 或通道自己的回答入口。
 - `lane` 是卡片所在的事项，和 `/v1/state` 里的一样：写了 `parallel` 的规则是事件的 `subject`，别的规则和 `tell` 是空字符串。通道可以按它把卡片发回事项来的地方，比如来源在单聊里收到的任务，问题和结果也回那个单聊。它是对象，不是凭据：别的规则的回执可以用 `emits` 以同一来源发事件，本人 `run --subject` 也能写，回答和复查沿用原来的事项。所以通道只把认得的 `lane` 对到自己记过的去处（比如自己受理时记下的会话），不按它直接打开任意会话；发到哪里，回答都照样核对 `answerers` 和 `ref`。旧通道忽略这一项即可。
 - `ref` 是空的就发一条新的；不是空的就把那条改成现在的样子，改不了就直接报告。
 - 发完报告：`POST /v1/cards/56/delivered { "version": 2, "ref": "om_xxx" }`。没报告的过一分钟会再给你。**支持幂等键的平台，发新消息只用卡片编号，不带版本**（飞书改不动已经结束的卡片时另发一条，这一条才带版本）。平台不支持时无法保证去重，Webhook 模板可能在报告丢失后重发。

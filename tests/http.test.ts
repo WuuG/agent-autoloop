@@ -9,7 +9,7 @@
 // taken, or one without an adapter; a webhook's secret leaks into anything it returns; the owner's key opens the worker's
 // door; a page other than a card's exists; a card's link still answers or shows the card after its week, or sends you to a
 // command that doesn't work; a link opens when no channel takes links; a channel isn't told which matter a card is about,
-// so a task sent in one chat can't be answered in that chat.
+// so a task sent in one chat can't be answered in that chat; a card omits its originating session or shows a later one.
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -296,9 +296,16 @@ test("the owner's key reads everything, answers, resolves and stops; nothing els
 const form = (path: string, fields: string) =>
   call(path, { raw: fields, headers: { "content-type": "application/x-www-form-urlencoded" }, redirect: "manual" });
 /** Has the agent ask this, and gets the link the channel that's only allowed to send words was given. */
-async function linkFor(n: number, receipt: Record<string, unknown>) {
+async function linkFor(n: number, receipt: Record<string, unknown>, sessionLink?: string) {
   await call("/v1/events", { key: keys.app, body: note(n) });
   const job = (await call(`/v1/work?claim=c-${n}&wait=0`, { key: keys.w1 })).json.job;
+  if (sessionLink) {
+    const started = await call(`/v1/runs/${job.run}/started`, {
+      key: job.token,
+      body: { session: sessionLink.split("/").at(-1), link: sessionLink },
+    });
+    assert.equal(started.status, 200);
+  }
   await call(`/v1/runs/${job.run}/result`, { key: job.token, body: { outcome: "done", ...receipt } });
   let given: any;
   for (;;) {
@@ -310,7 +317,7 @@ async function linkFor(n: number, receipt: Record<string, unknown>) {
       body: { version: json.card.version, ref: "p" },
     });
   }
-  return { id: given.id as number, path: new URL(given.link).pathname };
+  return { id: given.id as number, path: new URL(given.link).pathname, delivered: given };
 }
 const stored = (id: number) =>
   one<{ state: string; choice: number | null; answer: string | null; by: string }>(
@@ -361,6 +368,24 @@ test("a card link focuses its first option when the agent recommends none", asyn
   const page = await call(path);
   assert.match(page.text, /<button name="choice" value="0" autofocus>/);
   assert.equal(page.text.split("autofocus").length - 1, 1);
+});
+
+test("a card shows the creating run's session address in the channel and on the card page", async () => {
+  const firstLink = "codex://threads/0197bc2f-2c63-71c5-a89a-01e27f385745";
+  const nextLink = "codex://threads/0197bc2f-2c63-71c5-a89a-01e27f385746";
+  const ask = (title: string) => ({ ask: [{ title, text: "选一个", options: ["甲", "乙"] }] });
+  const first = await linkFor(67, ask("第一轮的问题"), firstLink);
+  await linkFor(68, ask("下一轮的问题"), nextLink);
+  assert.equal(first.delivered.sessionLink, firstLink);
+  assert.ok(first.delivered.text.includes(`会话地址：${firstLink}`));
+  const page = await call(first.path);
+  assert.ok(page.text.includes(`会话地址：${firstLink}`));
+  assert.ok(!page.text.includes(nextLink));
+  const { json } = await call("/v1/state", { key: keys.owner });
+  const card = json.cards.find((card: any) => card.id === first.id);
+  assert.equal(card.sessionLink, firstLink);
+  assert.equal(card.text, "选一个");
+  assert.equal(stored(first.id).state, "open");
 });
 
 test("a card's link lasts a week: after that it neither answers nor shows the card", async () => {

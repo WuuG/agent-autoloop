@@ -90,7 +90,9 @@ export default async function desktop({ hub, log, signal }: ChannelContext) {
       continue;
     }
     try {
-      await show(card.rule && card.rule !== card.title ? `${card.title}\n来源：${card.rule}` : card.title);
+      const from = card.rule && card.rule !== card.title ? `来源：${card.rule}` : "";
+      const session = card.sessionLink ? `会话地址：${card.sessionLink}` : "";
+      await show([card.title, from, session].filter(Boolean).join("\n"));
       await hub.delivered(card.id, card.version, `shown-${card.id}`);
     } catch (error) {
       log(`卡片 ${card.id} 的桌面通知没发出：${error}`);

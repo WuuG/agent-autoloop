@@ -229,6 +229,7 @@ export function render(state: any, { color, columns }: { color: boolean; columns
       for (const line of wrap(unlinked(paragraph), room - INDENT.length)) say(INDENT + line);
       for (const [, words, url] of paragraph.matchAll(LINK)) say(`${INDENT}${underline(words)} ${dim(url)}`);
     }
+    if (card.sessionLink) say(dim(`${INDENT}会话地址：${card.sessionLink}`));
     if (card.kind === "ask") {
       card.options.forEach((option: string, index: number) => {
         say(`${INDENT}${index + 1}. ${option}${index === card.recommend ? green("（推荐）") : ""}`);
@@ -280,6 +281,7 @@ export function render(state: any, { color, columns }: { color: boolean; columns
     const [title] = wrap(card.title, room - width(before), 1);
     say(`  ${dim(pad(`#${card.id}`, cardRoom))} ${style(pad(label, 6))} ${bold(title)}`);
     const indent = " ".repeat(width(before));
+    if (card.sessionLink) say(dim(`${indent}会话地址：${card.sessionLink}`));
     const parts: [string, Style][] = [];
     if (card.choice !== null && card.choice !== undefined) parts.push([`你选了 ${card.options[card.choice]}`, green]);
     if (card.answer) parts.push([`你说：${card.answer}`, (text) => text]);

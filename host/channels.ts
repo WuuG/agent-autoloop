@@ -17,6 +17,7 @@ export type Card = {
   answer: string | null;
   result: string | null;
   link: string | null;
+  sessionLink?: string;
   rule?: string;
   lane?: string;
 };
