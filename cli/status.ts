@@ -148,10 +148,11 @@ export function runRows(state: any, runs: any[], { color, columns }: { color: bo
       `  ${dim(pad(ended[index], timeRoom))} ${dim(pad(`#${run.id}`, runRoom))} ${style(pad(label, lookRoom))} ${run.rule}`,
     );
     const outcome = run.error || run.summary;
-    if (!outcome) return;
     const look = run.error ? red : run.state === "nothing" ? dim : (text: string) => text;
     const indent = " ".repeat(width(before));
-    for (const line of wrap(unlinked(outcome), room - indent.length, 2)) out.push(indent + look(line));
+    if (outcome) for (const line of wrap(unlinked(outcome), room - indent.length, 2)) out.push(indent + look(line));
+    // Where the conversation opens, so a person taking the work over can continue in it.
+    if (run.link) out.push(indent + dim(`会话 ${run.link}`));
   });
   return out;
 }
@@ -250,6 +251,7 @@ export function render(state: any, { color, columns }: { color: boolean; columns
     const stopping = run.stopping ? `  ${yellow("正在停")}` : "";
     say(`  ${dim(`#${run.id}`)} ${run.rule}  ${cyan(`已跑 ${lasted(run.claimedAt)}`)}${stopping}`);
     if (run.events[0]) for (const line of wrap(`因为${because(run.events[0])}`, room - 6, 1)) say(`      ${dim(line)}`);
+    if (run.link) say(`      ${dim(`会话 ${run.link}`)}`);
   }
   for (const run of queued) {
     const retry = run.attempts > 0;

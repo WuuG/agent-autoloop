@@ -4,6 +4,7 @@
 // notice dealt with spreads its whole text over the list, or loses it, though that's the only place what `tell` said is read.
 // A paused rule doesn't say how many events it has let go by since when, which ones, or that there are more than it lists,
 // or prints one of them wider than the terminal. An agent out of quota doesn't say when it starts taking work again.
+// A run that left a session doesn't say where it opens, so a person taking the work over can't find the conversation to continue in.
 // The replay command it prints, copied as it is, runs something else: a rule name with $ or a backquote expands, one
 // starting with # turns the rest of the line into a comment.
 import assert from "node:assert/strict";
@@ -198,6 +199,33 @@ test("an agent out of quota says when it takes work again", () => {
   const limited = { until: "2026-11-07T05:50:00.000Z", reason: "You've hit your 5-hour limit", since: now };
   const agents = [{ name: "Claude", worker: "m4", online: true, seenAt: now, limited }];
   assert.match(render({ ...state, agents }, { color: false }), /Claude {2}m4 {2}用量到上限，13:50 自动恢复/);
+});
+
+test("a run that left a session says where it opens, under its outcome, and one without a session says nothing", () => {
+  const link = "codex://threads/01a23743-7255-7e72-88e6-90dc355b1a0d";
+  const runs = [
+    run(3, "claimed", "早报", { link }),
+    run(2, "done", "早报", { summary: "好了", link }),
+    run(1, "done", "a"),
+  ];
+  const lines = render({ ...state, runs }, { color: false, columns: 100 }).split("\n");
+  const at = (pattern: RegExp) => lines.findIndex((line) => pattern.test(line));
+  const running = at(/#3 +早报/);
+  const recent = lines.indexOf("最近几轮");
+  const done = at(/#2 +做完了 +早报/);
+  const outcome = at(/^ +好了$/);
+  const earlier = at(/#1 +做完了 +a/);
+  const sessions = lines.flatMap((line, index) => (line.includes("会话 ") ? [index] : []));
+  assert.deepEqual(
+    sessions.map((index) => lines[index].trim()),
+    [`会话 ${link}`, `会话 ${link}`],
+    "the running one and the finished one with a session, and no line for the one without",
+  );
+  assert.ok(running < sessions[0] && sessions[0] < recent, lines.slice(running, recent).join("\n"));
+  assert.ok(
+    recent < done && done < outcome && outcome < sessions[1] && sessions[1] < earlier,
+    lines.slice(done, earlier + 1).join("\n"),
+  );
 });
 
 test("on Windows the replay command quotes the way PowerShell reads single quotes", () => {
