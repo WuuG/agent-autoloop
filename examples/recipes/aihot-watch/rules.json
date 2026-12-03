@@ -1,0 +1,24 @@
+{
+  "timezone": "Asia/Shanghai",
+  "sources": {},
+  "agents": {
+    "aihot-brief": {
+      "name": "AIHOT 资讯",
+      "worker": "my-computer",
+      "use": "codex",
+      "access": "edit"
+    }
+  },
+  "rules": [
+    {
+      "name": "AIHOT 每日资讯",
+      "when": {
+        "cron": "30 8 * * *"
+      },
+      "to": "aihot-brief",
+      "cwd": "~/.agent-autoloop/work/aihot-watch",
+      "skill": "aihot-brief",
+      "tell": "needed"
+    }
+  ]
+}

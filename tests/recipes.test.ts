@@ -25,6 +25,7 @@ const NAMES = [
   "feishu-brief",
   "inbox-triage",
   "browser-handoff",
+  "aihot-watch",
 ];
 const scratch = mkdtempSync(join(tmpdir(), "agent-autoloop-recipes-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "query": {
+    "mode": "selected",
+    "category": null,
+    "window": "24h",
+    "q": null,
+    "by": "timeline",
+    "ordering": "timelineDesc"
+  },
+  "items": [
+    {
+      "id": "bj8dya5hdcv3wsj0hpwysh9xe",
+      "title": "Addy Osmani：你的雄心才是 AI Agent 的真正瓶颈",
+      "originalTitle": null,
+      "summary": "Addy Osmani 发表长文，认为当下模型能力足以支撑比大多数人设定高 10 到 100 倍的目标，限制往往来自人和模型自身的保守预估。",
+      "source": { "name": "X：Addy Osmani (@addyosmani)" },
+      "links": {
+        "aihot": "https://aihot.news/items/bj8dya5hdcv3wsj0hpwysh9xe",
+        "original": "https://x.com/addyosmani/status/2128026328871952420"
+      },
+      "publishedAt": "2026-12-02T07:19:48.000Z",
+      "discoveredAt": "2026-12-02T07:23:40.224Z",
+      "category": "opinion",
+      "score": 67,
+      "selected": true,
+      "reason": "作者用工厂换电动机的历史类比指出瓶颈已从构建转向验证与取舍，并给出倍数阶梯和可操作的验证方法。",
+      "attribution": { "name": "AIHOT", "url": "https://aihot.news/items/bj8dya5hdcv3wsj0hpwysh9xe" }
+    },
+    {
+      "id": "aluxkmd4dbekjysemas39mie5",
+      "title": "BAIR 发布 FrontierCS 2 基准：智能体在 48 项任务中须超越论文作者代码",
+      "originalTitle": "Delete the Paper, Beat the Authors: Introducing FrontierCS 2",
+      "summary": "BAIR 团队发布 FrontierCS 2 基准，从 48 篇已发表论文的仓库中删除核心贡献，要求前沿智能体在五小时内补写并全面超越作者原代码。",
+      "source": { "name": "BAIR：Berkeley AI Research Blog" },
+      "links": {
+        "aihot": "https://aihot.news/items/aluxkmd4dbekjysemas39mie5",
+        "original": "http://bair.berkeley.edu/blog//2026/12/02/fcs2/"
+      },
+      "publishedAt": "2026-12-02T09:00:00.000Z",
+      "discoveredAt": "2026-12-02T04:58:34.530Z",
+      "category": "paper",
+      "score": 72,
+      "selected": true,
+      "reason": "基准把评判标准设为论文作者自己的代码而非平均分，读者可以据此理解为什么榜单头部三个模型分数接近却仍有三分之一任务无人通过。",
+      "attribution": { "name": "AIHOT", "url": "https://aihot.news/items/aluxkmd4dbekjysemas39mie5" }
+    }
+  ],
+  "page": { "count": 2, "hasMore": false, "nextCursor": null }
+}
